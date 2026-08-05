@@ -1,0 +1,583 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smart Business Idea Generator AI</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    background: #f7f8fa;
+    color: #1f2328;
+    min-height: 100vh;
+  }
+
+  header {
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 20px 0;
+    text-align: center;
+  }
+
+  header h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #1f2328;
+    letter-spacing: -0.3px;
+  }
+
+  header h1 span { color: #3b82d4; }
+
+  header p {
+    color: #57606a;
+    font-size: 0.9rem;
+    margin-top: 4px;
+  }
+
+  .ai-badge {
+    display: inline-block;
+    background: #f0f4ff;
+    color: #3b82d4;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 99px;
+    border: 1px solid #c7d9f8;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .container {
+    max-width: 760px;
+    margin: 32px auto;
+    padding: 0 16px;
+  }
+
+  .card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+  }
+
+  .card h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 18px;
+    color: #1f2328;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card h2 .icon {
+    width: 22px;
+    height: 22px;
+    background: #f0f4ff;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #57606a;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  select, input[type="text"], textarea {
+    padding: 9px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+    font-size: 0.92rem;
+    color: #1f2328;
+    background: #ffffff;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+
+  select:focus, input[type="text"]:focus, textarea:focus {
+    border-color: #3b82d4;
+    box-shadow: 0 0 0 3px rgba(59,130,212,0.08);
+  }
+
+  textarea { resize: vertical; min-height: 72px; }
+
+  .tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .tag {
+    padding: 5px 13px;
+    border-radius: 99px;
+    border: 1.5px solid #e5e7eb;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    background: #ffffff;
+    color: #57606a;
+    transition: all 0.12s;
+    user-select: none;
+  }
+
+  .tag.selected {
+    background: #3b82d4;
+    border-color: #3b82d4;
+    color: #ffffff;
+  }
+
+  .tag:hover:not(.selected) {
+    border-color: #3b82d4;
+    color: #3b82d4;
+  }
+
+  .generate-btn {
+    width: 100%;
+    padding: 13px 20px;
+    background: #3b82d4;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.2px;
+    transition: background 0.15s, transform 0.1s;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .generate-btn:hover { background: #2c6fc2; }
+  .generate-btn:active { transform: scale(0.99); }
+  .generate-btn:disabled { background: #c0cedf; cursor: not-allowed; }
+
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(255,255,255,0.4);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+    display: none;
+  }
+
+  .spinner.visible { display: block; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Results */
+  #results-section { display: none; }
+
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .results-header h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1f2328;
+  }
+
+  .results-count {
+    font-size: 0.8rem;
+    color: #57606a;
+    background: #f7f8fa;
+    border: 1px solid #e5e7eb;
+    padding: 2px 10px;
+    border-radius: 99px;
+  }
+
+  .idea-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+    position: relative;
+    transition: box-shadow 0.15s;
+  }
+
+  .idea-card:hover {
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+  }
+
+  .idea-card .idea-num {
+    position: absolute;
+    top: -10px;
+    left: 20px;
+    background: #3b82d4;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 99px;
+    letter-spacing: 0.5px;
+  }
+
+  .idea-card h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1f2328;
+    margin-top: 4px;
+    margin-bottom: 8px;
+  }
+
+  .idea-card .idea-desc {
+    color: #57606a;
+    font-size: 0.9rem;
+    margin-bottom: 14px;
+    line-height: 1.65;
+  }
+
+  .idea-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .meta-item {
+    background: #f7f8fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+    padding: 9px 12px;
+  }
+
+  .meta-item .meta-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #57606a;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 3px;
+  }
+
+  .meta-item .meta-value {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #1f2328;
+  }
+
+  .idea-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .idea-tag {
+    background: #f0f4ff;
+    color: #3b82d4;
+    font-size: 0.76rem;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-weight: 500;
+    border: 1px solid #c7d9f8;
+  }
+
+  .idea-tag.purple {
+    background: #f5f0ff;
+    color: #7c5cd8;
+    border-color: #d8c8f8;
+  }
+
+  .steps-list {
+    border-top: 1px solid #e5e7eb;
+    padding-top: 12px;
+    margin-top: 2px;
+  }
+
+  .steps-list h4 {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #57606a;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 8px;
+  }
+
+  .steps-list ol {
+    padding-left: 18px;
+    color: #57606a;
+    font-size: 0.88rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .steps-list ol li { line-height: 1.5; }
+
+  .viability-bar-wrap {
+    margin-bottom: 14px;
+  }
+
+  .viability-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: #57606a;
+    margin-bottom: 5px;
+  }
+
+  .viability-bar-label span:last-child { font-weight: 700; color: #1f2328; }
+
+  .bar-track {
+    height: 7px;
+    background: #e5e7eb;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: #3b82d4;
+    transition: width 0.6s ease;
+  }
+
+  .bar-fill.high { background: #22c55e; }
+  .bar-fill.medium { background: #f59e0b; }
+  .bar-fill.low { background: #ef4444; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #57606a;
+  }
+
+  .empty-state .big-icon {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+    opacity: 0.6;
+  }
+
+  .regenerate-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    background: #f7f8fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #57606a;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.12s;
+  }
+
+  .regenerate-btn:hover { border-color: #3b82d4; color: #3b82d4; background: #f0f4ff; }
+
+  @media (max-width: 560px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .idea-meta { grid-template-columns: 1fr 1fr; }
+    header h1 { font-size: 1.3rem; }
+  }
+
+  footer {
+    text-align: center;
+    padding: 28px 16px 24px;
+    color: #57606a;
+    font-size: 0.78rem;
+    border-top: 1px solid #e5e7eb;
+    margin-top: 16px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="ai-badge">✦ AI Powered</div>
+  <h1>Smart Business Idea <span>Generator</span></h1>
+  <p>Describe your skills, budget &amp; interests — get tailored business ideas instantly</p>
+</header>
+
+<div class="container">
+
+  
+  <div class="card">
+    <h2><span class="icon">⚙</span> Configure Your Profile</h2>
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label>Industry / Sector</label>
+        <select id="industry">
+          <option>— Any Industry —</option>
+          <option>Technology &amp; Software</option>
+          <option>Health &amp; Wellness</option>
+          <option>Education &amp; E-learning</option>
+          <option>Food &amp; Beverage</option>
+          <option>Finance &amp; FinTech</option>
+          <option>Retail &amp; E-commerce</option>
+          <option>Creative &amp; Media</option>
+          <option>Real Estate &amp; Property</option>
+          <option>Travel &amp; Hospitality</option>
+          <option>Environment &amp; Sustainability</option>
+          <option>Agriculture &amp; Food Tech</option>
+          <option>Logistics &amp; Supply Chain</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Startup Budget</label>
+        <select id="budget">
+          <option>— Any Budget —</option>
+          <option>Under $500 (Bootstrapped)</option>
+          <option>$500 – $5,000</option>
+          <option>$5,000 – $25,000</option>
+          <option>$25,000 – $100,000</option>
+          <option>$100,000+ (Funded)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Business Model</label>
+        <select id="model">
+          <option>— Any Model —</option>
+          <option>SaaS / Subscription</option>
+          <option>Marketplace / Platform</option>
+          <option>Freelance / Agency</option>
+          <option>Physical Product</option>
+          <option>Content / Media</option>
+          <option>Consulting / Coaching</option>
+          <option>Franchise</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Time Commitment</label>
+        <select id="time">
+          <option>— Any —</option>
+          <option>Side Hustle (5–10 hrs/wk)</option>
+          <option>Part-time (15–25 hrs/wk)</option>
+          <option>Full-time (40+ hrs/wk)</option>
+        </select>
+      </div>
+
+      <div class="form-group full">
+        <label>Your Skills &amp; Background</label>
+        <textarea id="skills"></textarea>
+      </div>
+
+      <div class="form-group full">
+        <label>Target Audience</label>
+        <div class="tags-row" id="audience-tags">
+          <div class="tag" data-val="Students">Students</div>
+          <div class="tag" data-val="Professionals">Professionals</div>
+          <div class="tag" data-val="Small Businesses">Small Businesses</div>
+          <div class="tag" data-val="Seniors">Seniors</div>
+          <div class="tag" data-val="Parents">Parents</div>
+          <div class="tag" data-val="Freelancers">Freelancers</div>
+          <div class="tag" data-val="Enterprises">Enterprises</div>
+          <div class="tag" data-val="Gen Z">Gen Z</div>
+          <div class="tag" data-val="Pet Owners">Pet Owners</div>
+          <div class="tag" data-val="Remote Workers">Remote Workers</div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label>Market Trend / Focus</label>
+        <div class="tags-row" id="trend-tags">
+          <div class="tag" data-val="AI &amp; Automation">AI &amp; Automation</div>
+          <div class="tag" data-val="Sustainability">Sustainability</div>
+          <div class="tag" data-val="Remote Work">Remote Work</div>
+          <div class="tag" data-val="Health Tech">Health Tech</div>
+          <div class="tag" data-val="Creator Economy">Creator Economy</div>
+          <div class="tag" data-val="Web3 / Crypto">Web3 / Crypto</div>
+          <div class="tag" data-val="Gig Economy">Gig Economy</div>
+          <div class="tag" data-val="EdTech">EdTech</div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label>Number of Ideas to Generate</label>
+        <select id="count">
+          <option>3 Ideas</option>
+          <option>5 Ideas</option>
+          <option>8 Ideas</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <button class="generate-btn" id="generate-btn">
+    <div class="spinner" id="spinner"></div>
+    <span id="btn-text">✦ Generate Business Ideas</span>
+  </button>
+
+  
+  <div id="results-section">
+    <div class="results-header" style="margin-top:28px">
+      <h2 id="results-title">Generated Ideas</h2>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="results-count" id="results-count">0 ideas</span>
+        <button class="regenerate-btn" id="regen-btn">↻ Regenerate</button>
+      </div>
+    </div>
+    <div id="ideas-container"></div>
+  </div>
+
+</div>
+
+<footer>Made with IBM Bob</footer>
+
+
+<script>
+  window.wxOConfiguration = {
+    orchestrationID: "13b62f05365c493ba82d2f735a073691_f36b8fb7-6b8e-4798-9390-38ed7650420f",
+    hostURL: "https://au-syd.watson-orchestrate.cloud.ibm.com",
+    rootElementID: "root",
+    deploymentPlatform: "ibmcloud",
+    crn: "crn:v1:bluemix:public:watsonx-orchestrate:au-syd:a/13b62f05365c493ba82d2f735a073691:f36b8fb7-6b8e-4798-9390-38ed7650420f::",
+    chatOptions: {
+        agentId: "131c4332-b3b3-4c0f-b08b-45a892d082ef", 
+    }
+  };
+  setTimeout(function () {
+    const script = document.createElement('script');
+    script.src = `${window.wxOConfiguration.hostURL}/wxochat/wxoLoader.js?embed=true`;
+    script.addEventListener('load', function () {
+        wxoLoader.init();
+    });
+    document.head.appendChild(script);
+  }, 0);                     
+</script>
+</body>
+</html>
